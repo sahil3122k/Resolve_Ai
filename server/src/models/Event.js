@@ -60,6 +60,50 @@ const eventSchema = new mongoose.Schema(
             max: 1
         },
 
+        /*
+         * Machine-learning analysis result.
+         *
+         * This field is populated after the
+         * Python ML service analyzes a metric event.
+         */
+        anomaly: {
+    status: {
+        type: String,
+        enum: [
+            "pending",
+            "analyzed",
+            "failed"
+        ],
+        default: "pending"
+    },
+
+    detected: {
+        type: Boolean
+    },
+
+    score: {
+        type: Number
+    },
+
+    prediction: {
+        type: Number,
+        enum: [-1, 1]
+    },
+
+    modelVersion: {
+        type: String
+    },
+
+    analyzedAt: {
+        type: Date
+    },
+
+    error: {
+        type: String
+    }
+},
+
+
         metadata: {
             type: mongoose.Schema.Types.Mixed,
             default: {}
@@ -70,7 +114,11 @@ const eventSchema = new mongoose.Schema(
     }
 );
 
-// Indexes for common ResolveAI queries
+
+/*
+ * Indexes
+ */
+
 eventSchema.index({
     service: 1,
     createdAt: -1
@@ -86,9 +134,16 @@ eventSchema.index({
     createdAt: -1
 });
 
+eventSchema.index({
+    "anomaly.detected": 1,
+    createdAt: -1
+});
+
+
 const Event = mongoose.model(
     "Event",
     eventSchema
 );
+
 
 export default Event;

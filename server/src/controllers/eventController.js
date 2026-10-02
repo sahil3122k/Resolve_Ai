@@ -1,47 +1,131 @@
 import Event from "../models/Event.js";
 
-const createEvent = async (req, res) => {
-    try {
-        const event = await Event.create(req.body);
+import {
+    detectAnomaly
+} from "../services/mlService.js";
 
-        res.status(201).json({
+
+const createEvent = async (
+    req,
+    res,
+    next
+) => {
+    try {
+        /*
+         * 1. Save telemetry first.
+         *
+         * This is important because ML failure
+         * must not cause telemetry loss.
+         */
+        const event = await Event.create(
+            req.body
+        );
+
+
+        /*
+         * 2. Only metric events containing
+         *    all ML features are eligible
+         *    for anomaly detection.
+         */
+        const isMLReady =
+            event.type === "metric" &&
+            typeof event.cpu === "number" &&
+            typeof event.memory === "number" &&
+            typeof event.latency === "number" &&
+            typeof event.errorRate === "number";
+
+
+        if (isMLReady) {
+            try {
+    event.anomaly.status = "pending";
+
+    await event.save();
+
+    const mlResult = await detectAnomaly({
+        cpu: event.cpu,
+        memory: event.memory,
+        latency: event.latency,
+        errorRate: event.errorRate
+    });
+
+    const result = mlResult.results?.[0];
+
+    if (!result) {
+        throw new Error(
+            "ML service returned no anomaly result"
+        );
+    }
+
+    event.anomaly = {
+        status: "analyzed",
+        detected: result.anomaly,
+        score: result.score,
+        prediction: result.prediction,
+        modelVersion: "isolation-forest-v1",
+        analyzedAt: new Date()
+    };
+
+    await event.save();
+
+} catch (mlError) {
+
+    event.anomaly = {
+        status: "failed",
+        error: mlError.message
+    };
+
+    await event.save();
+
+    console.error(
+        `[ML] Anomaly detection failed: ${mlError.message}`
+    );
+}
+
+
+        }
+   
+
+            
+       
+
+
+        return res.status(201).json({
             success: true,
             message: "Event created successfully",
-            event
+            data: event
         });
     } catch (error) {
-        console.error("Create event error:", error.message);
-
-        res.status(400).json({
-            success: false,
-            message: "Failed to create event",
-            error: error.message
-        });
+        next(error);
     }
 };
 
-const getEvents = async (req, res) => {
+
+const getEvents = async (
+    req,
+    res,
+    next
+) => {
     try {
         const events = await Event.find()
-            .sort({ createdAt: -1 })
-            .limit(100);
+            .sort({
+                createdAt: -1
+            })
+            .limit(100)
+            .lean();
 
-        res.status(200).json({
+
+        return res.status(200).json({
             success: true,
             count: events.length,
-            events
+            data: events
         });
     } catch (error) {
-        console.error("Get events error:", error.message);
-
-        res.status(500).json({
-            success: false,
-            message: "Failed to fetch events",
-            error: error.message
-        });
+        next(error);
     }
 };
-export  {
+
+
+export {
     createEvent,
     getEvents
 };

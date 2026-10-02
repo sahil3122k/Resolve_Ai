@@ -3,6 +3,7 @@ import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
 import mongoose from "mongoose";
+import mlRoutes from "./routes/mlRoutes.js";
 
 import { connectDB, disconnectDB } from "./config/db.js";
 import validateEnvironment from "./config/env.js";
@@ -94,6 +95,10 @@ const startServer = async () => {
             "/api/events",
             eventRoutes
         );
+        app.use(
+    "/api/ml",
+    mlRoutes
+);
 
         // 404
         app.use(notFoundHandler);
