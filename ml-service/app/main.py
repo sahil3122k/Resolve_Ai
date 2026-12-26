@@ -17,8 +17,9 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 MODEL_PATH = (
     BASE_DIR
     / "artifacts"
-    / "isolation_forest.joblib"
+    / "isolation_forest_candidate.joblib"
 )
+
 
 
 app = FastAPI(

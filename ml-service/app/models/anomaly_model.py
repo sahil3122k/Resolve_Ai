@@ -1,3 +1,4 @@
+
 from pathlib import Path
 
 import joblib
@@ -27,7 +28,6 @@ class AnomalyModel:
             )
 
         self.model.fit(features)
-
         self.is_trained = True
 
     def save(self):
@@ -73,3 +73,11 @@ class AnomalyModel:
             )
 
         return self.model.decision_function(features)
+
+    def score_samples(self, features):
+        if not self.is_trained:
+            raise RuntimeError(
+                "Model is not trained or loaded"
+            )
+
+        return self.model.score_samples(features)

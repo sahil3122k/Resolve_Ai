@@ -4,6 +4,7 @@ import cors from "cors";
 import dotenv from "dotenv";
 import mongoose from "mongoose";
 import mlRoutes from "./routes/mlRoutes.js";
+import investigationRoutes from "./routes/investigationRoutes.js";
 
 import { connectDB, disconnectDB } from "./config/db.js";
 import validateEnvironment from "./config/env.js";
@@ -12,6 +13,7 @@ import eventRoutes from "./routes/eventRoutes.js";
 
 import securityMiddleware from "./middleware/security.js";
 import requestLogger from "./middleware/logger.js";
+import dependencyRoutes from "./routes/dependencyRoutes.js";
 
 import {
     notFoundHandler,
@@ -99,6 +101,9 @@ const startServer = async () => {
     "/api/ml",
     mlRoutes
 );
+app.use("/api/investigations", investigationRoutes);
+app.use("/api/dependencies", dependencyRoutes);
+
 
         // 404
         app.use(notFoundHandler);

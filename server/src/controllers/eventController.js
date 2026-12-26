@@ -1,32 +1,21 @@
+
 import Event from "../models/Event.js";
+
+import {
+    processAnomalousEvent
+} from "../services/incidentService.js";
 
 import {
     detectAnomaly
 } from "../services/mlService.js";
 
 
-const createEvent = async (
-    req,
-    res,
-    next
-) => {
+const createEvent = async (req, res, next) => {
     try {
-        /*
-         * 1. Save telemetry first.
-         *
-         * This is important because ML failure
-         * must not cause telemetry loss.
-         */
-        const event = await Event.create(
-            req.body
-        );
+        // STEP 1: Save the event first.
+        const event = await Event.create(req.body);
 
-
-        /*
-         * 2. Only metric events containing
-         *    all ML features are eligible
-         *    for anomaly detection.
-         */
+        // STEP 2: Check whether this event has all ML features.
         const isMLReady =
             event.type === "metric" &&
             typeof event.cpu === "number" &&
@@ -34,91 +23,95 @@ const createEvent = async (
             typeof event.latency === "number" &&
             typeof event.errorRate === "number";
 
-
         if (isMLReady) {
             try {
-    event.anomaly.status = "pending";
+                // STEP 3: Send metrics to the Python ML service.
+                const mlResult = await detectAnomaly({
+                    cpu: event.cpu,
+                    memory: event.memory,
+                    latency: event.latency,
+                    errorRate: event.errorRate
+                });
 
-    await event.save();
+                // STEP 4: Extract the first prediction.
+                const result = mlResult.results?.[0];
 
-    const mlResult = await detectAnomaly({
-        cpu: event.cpu,
-        memory: event.memory,
-        latency: event.latency,
-        errorRate: event.errorRate
-    });
+                if (!result) {
+                    throw new Error(
+                        "ML service returned no anomaly result"
+                    );
+                }
 
-    const result = mlResult.results?.[0];
+                // STEP 5: Save the ML result.
+                event.anomaly = {
+                    status: "analyzed",
+                    detected: result.anomaly,
+                    score: result.score,
+                    prediction: result.prediction,
+                    modelVersion: "isolation-forest-v1",
+                    analyzedAt: new Date()
+                };
 
-    if (!result) {
-        throw new Error(
-            "ML service returned no anomaly result"
-        );
-    }
+                await event.save();
 
-    event.anomaly = {
-        status: "analyzed",
-        detected: result.anomaly,
-        score: result.score,
-        prediction: result.prediction,
-        modelVersion: "isolation-forest-v1",
-        analyzedAt: new Date()
-    };
+                console.log(
+                    `[ML] ${event.service}: anomaly=${result.anomaly}, prediction=${result.prediction}`
+                );
 
-    await event.save();
+            } catch (mlError) {
+                // ML failure must not delete the original event.
+                event.anomaly = {
+                    status: "failed",
+                    error: mlError.message
+                };
 
-} catch (mlError) {
+                await event.save();
 
-    event.anomaly = {
-        status: "failed",
-        error: mlError.message
-    };
+                console.error(
+                    `[ML] Anomaly detection failed: ${mlError.message}`
+                );
+            }
 
-    await event.save();
+            // STEP 6: Create/update an incident only after
+            // successful anomaly analysis.
+            if (
+                event.anomaly.status === "analyzed" &&
+                event.anomaly.detected === true
+            ) {
+                await processAnomalousEvent(event);
 
-    console.error(
-        `[ML] Anomaly detection failed: ${mlError.message}`
-    );
-}
-
-
+                console.log(
+                    `[INCIDENT] Processed anomaly for ${event.service}`
+                );
+            }
         }
-   
 
-            
-       
-
-
+        // STEP 7: Return the saved event.
         return res.status(201).json({
             success: true,
             message: "Event created successfully",
             data: event
         });
+
     } catch (error) {
         next(error);
     }
 };
 
 
-const getEvents = async (
-    req,
-    res,
-    next
-) => {
+const getEvents = async (req, res, next) => {
     try {
         const events = await Event.find()
-            .sort({
-                createdAt: -1
-            })
+            .sort({ createdAt: -1 })
             .limit(100)
             .lean();
-
 
         return res.status(200).json({
             success: true,
             count: events.length,
             data: events
         });
+
     } catch (error) {
         next(error);
     }
