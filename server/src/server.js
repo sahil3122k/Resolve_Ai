@@ -5,6 +5,7 @@ import dotenv from "dotenv";
 import mongoose from "mongoose";
 import mlRoutes from "./routes/mlRoutes.js";
 import investigationRoutes from "./routes/investigationRoutes.js";
+import recoveryApprovalRoutes from "./routes/recoveryApprovalRoutes.js";
 
 import { connectDB, disconnectDB } from "./config/db.js";
 import validateEnvironment from "./config/env.js";
@@ -103,6 +104,7 @@ const startServer = async () => {
 );
 app.use("/api/investigations", investigationRoutes);
 app.use("/api/dependencies", dependencyRoutes);
+app.use("/api/recovery-actions", recoveryApprovalRoutes);
 
 
         // 404
