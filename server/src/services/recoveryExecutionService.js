@@ -37,10 +37,10 @@ const executeRecoveryAction = async (actionId) => {
                 "execution.completedAt": completedAt
             }
         },
-        {
-            new: true,
-            runValidators: true
-        }
+       {
+    returnDocument: "after",
+    runValidators: true
+}
     );
 
     // 5. Handle unsuccessful state transition

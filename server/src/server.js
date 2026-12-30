@@ -1,5 +1,6 @@
 
 import express from "express";
+import incidentRoutes from "./routes/incidentRoutes.js";
 import cors from "cors";
 import dotenv from "dotenv";
 import mongoose from "mongoose";
@@ -105,6 +106,7 @@ const startServer = async () => {
 app.use("/api/investigations", investigationRoutes);
 app.use("/api/dependencies", dependencyRoutes);
 app.use("/api/recovery-actions", recoveryApprovalRoutes);
+app.use("/api/incidents", incidentRoutes);
 
 
         // 404

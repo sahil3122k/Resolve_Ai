@@ -34,11 +34,12 @@ export const processRecoveryApproval = async ({
     // 5. Find and update only an action awaiting approval.
     // The status condition prevents approving/rejecting it twice.
     const updatedAction = await RecoveryAction.findOneAndUpdate(
-        {
-            _id: actionId,
-            status: "AWAITING_APPROVAL",
-            "approval.decision": null
-        },
+       {
+    _id: actionId,
+    status: "AWAITING_APPROVAL",
+    "simulation.status": "COMPLETED",
+    "approval.decision": null
+},
         {
             $set: {
                 status: decision,
@@ -48,10 +49,10 @@ export const processRecoveryApproval = async ({
                 "approval.decidedAt": new Date()
             }
         },
-        {
-            new: true,
-            runValidators: true
-        }
+       {
+    returnDocument: "after",
+    runValidators: true
+}
     );
 
     if (!updatedAction) {
