@@ -1,93 +1,36 @@
-
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
 
-
-const isHealthRequest = (req) => {
-
-    return (
-
-        req.method === "GET" &&
-
-        [
-            "/api/health",
-            "/api/ready"
-        ].includes(req.path)
-
-    );
-
+const isRead = (req) => req.method === "GET" || req.method === "HEAD";
+const isMonitor = (req) => isRead(req) && ["/api/health", "/api/ready"].includes(req.path.replace(/\/$/, "").toLowerCase());
+const common = {
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    message: { success: false, message: "Too many requests. Please try again later." }
 };
 
-
-// Separate rate limiter for monitoring endpoints.
-
-const monitoringLimiter = rateLimit({
-
-    windowMs: 60 * 1000,
-
-    limit: 60,
-
-    standardHeaders: "draft-8",
-
-    legacyHeaders: false,
-
-    skip: (req) => !isHealthRequest(req),
-
-    message: {
-
-        success: false,
-
-        message:
-            "Monitoring request limit exceeded. Please try again later."
-
-    }
-
-});
-
-
-// General application API rate limiter.
-
-const applicationLimiter = rateLimit({
-
-    windowMs: 15 * 60 * 1000,
-
-    limit: 1500,
-
-    standardHeaders: "draft-8",
-
-    legacyHeaders: false,
-
-    skip: isHealthRequest,
-
-    message: {
-
-        success: false,
-
-        message:
-            "API request limit exceeded. Please try again later."
-
-    }
-
-});
-
-
+// Local MVP defaults. Keep rate limits; separate health checks from API reads
+// and write operations so polling cannot consume the write quota.
 const securityMiddleware = (app) => {
-
-    // Secure HTTP response headers.
-
     app.use(helmet());
-
-
-    // Monitoring requests.
-
-    app.use(monitoringLimiter);
-
-
-    // Application requests.
-
-    app.use(applicationLimiter);
-
+    app.use(rateLimit({
+        ...common,
+        windowMs: 60 * 1000,
+        limit: 30,
+        skip: (req) => !isMonitor(req)
+    }));
+    app.use(rateLimit({
+        ...common,
+        windowMs: 15 * 60 * 1000,
+        limit: 600,
+        skip: (req) => !isRead(req) || isMonitor(req)
+    }));
+    app.use(rateLimit({
+        ...common,
+        windowMs: 15 * 60 * 1000,
+        limit: 100,
+        skip: (req) => isRead(req) || req.method === "OPTIONS"
+    }));
 };
-
 
 export default securityMiddleware;

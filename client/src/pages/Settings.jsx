@@ -1,0 +1,4 @@
+import { Heading, Notice, panel } from "../components/day9-ui";
+export default function Settings() {
+  return <div className="space-y-5"><Heading title="Settings" subtitle="Local development configuration"/><section className={panel}><dl className="space-y-3 text-sm"><div><dt className="text-slate-400">API</dt><dd>Vite proxy · /api → Express (port 5000)</dd></div><div><dt className="text-slate-400">Refresh interval</dt><dd>30 seconds; paused in hidden tabs; backs off on failures.</dd></div><div><dt className="text-slate-400">Execution</dt><dd>Simulation only; no infrastructure changes.</dd></div></dl></section><Notice>Settings are informational. Authentication, access control, editable preferences and real infrastructure integrations are not implemented in this local MVP.</Notice></div>;
+}

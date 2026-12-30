@@ -1,0 +1,94 @@
+﻿[
+    {
+        "Relative":  "client\\src\\App.jsx",
+        "Existing":  true
+    },
+    {
+        "Relative":  "client\\src\\components\\dashboard\\MetricCard.jsx",
+        "Existing":  true
+    },
+    {
+        "Relative":  "client\\src\\components\\dashboard\\MetricsChart.jsx",
+        "Existing":  true
+    },
+    {
+        "Relative":  "client\\src\\components\\day9-ui.jsx",
+        "Existing":  false
+    },
+    {
+        "Relative":  "client\\src\\components\\investigations\\Day9InvestigationPanel.jsx",
+        "Existing":  false
+    },
+    {
+        "Relative":  "client\\src\\components\\layout\\AppErrorBoundary.jsx",
+        "Existing":  false
+    },
+    {
+        "Relative":  "client\\src\\components\\layout\\MainLayout.jsx",
+        "Existing":  true
+    },
+    {
+        "Relative":  "client\\src\\components\\layout\\Navbar.jsx",
+        "Existing":  true
+    },
+    {
+        "Relative":  "client\\src\\components\\layout\\Sidebar.jsx",
+        "Existing":  true
+    },
+    {
+        "Relative":  "client\\src\\components\\recovery\\RecoveryActionCard.jsx",
+        "Existing":  true
+    },
+    {
+        "Relative":  "client\\src\\hooks\\usePolling.js",
+        "Existing":  false
+    },
+    {
+        "Relative":  "client\\src\\main.jsx",
+        "Existing":  true
+    },
+    {
+        "Relative":  "client\\src\\pages\\Dashboard.jsx",
+        "Existing":  true
+    },
+    {
+        "Relative":  "client\\src\\pages\\IncidentDetails.jsx",
+        "Existing":  true
+    },
+    {
+        "Relative":  "client\\src\\pages\\Incidents.jsx",
+        "Existing":  true
+    },
+    {
+        "Relative":  "client\\src\\pages\\Investigations.jsx",
+        "Existing":  true
+    },
+    {
+        "Relative":  "client\\src\\pages\\Recovery.jsx",
+        "Existing":  true
+    },
+    {
+        "Relative":  "client\\src\\pages\\Settings.jsx",
+        "Existing":  false
+    },
+    {
+        "Relative":  "client\\src\\services\\api.js",
+        "Existing":  true
+    },
+    {
+        "Relative":  "client\\src\\utils\\day9.js",
+        "Existing":  false
+    },
+    {
+        "Relative":  "server\\src\\controllers\\incidentController.js",
+        "Existing":  true
+    },
+    {
+        "Relative":  "server\\src\\middleware\\security.js",
+        "Existing":  true
+    },
+    {
+        "Relative":  "server\\src\\routes\\incidentRoutes.js",
+        "Existing":  true
+    }
+]

@@ -1,22 +1,8 @@
-
 import express from "express";
-
-import {
-    runInvestigation,
-    getLatestInvestigation,
-    getInvestigations
-} from "../controllers/investigationController.js";
+import { getIncidents, getIncidentById, updateIncidentStatus } from "../controllers/incidentController.js";
 
 const router = express.Router();
-
-// Retrieve investigation history.
-router.get("/", getInvestigations);
-
-// Retrieve the latest investigation for an incident.
-router.get("/:incidentId", getLatestInvestigation);
-
-// Run a new AI investigation.
-router.post("/:incidentId", runInvestigation);
-
+router.get("/", getIncidents);
+router.get("/:incidentId", getIncidentById);
+router.patch("/:incidentId/status", updateIncidentStatus);
 export default router;
-
